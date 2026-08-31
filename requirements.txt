@@ -1,0 +1,7 @@
+# Python packages needed for this project.
+# Reinstall everything in one go with:  pip install -r requirements.txt
+pandas
+scikit-learn
+matplotlib
+streamlit
+joblib
