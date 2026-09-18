@@ -5,3 +5,8 @@ scikit-learn
 matplotlib
 streamlit
 joblib
+python-docx
+pypdf
+pytesseract
+pymupdf
+pillow
