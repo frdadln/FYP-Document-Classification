@@ -35,7 +35,7 @@ DB_PATH = os.path.join(HERE, "archive.db")
 
 OTHER_THRESHOLD = 0.40
 MULTI_THRESHOLD = 0.30
-# Administrator password for the dashboard tab. Set to "" to remove the gate.
+# Administrator password needed to clear the archive. Set to "" to remove the check.
 ADMIN_PASSWORD = "admin"
 
 FULL = {"CS": "Computer Science", "IT": "Information Technology",
@@ -340,7 +340,7 @@ header[data-testid="stHeader"]{background:transparent !important;}
 .hero-chip i{width:8px;height:8px;border-radius:50%;display:inline-block;}
 
 /* ---------- tabs (segmented control) ---------- */
-.stTabs [role="tablist"], .stTabs [data-baseweb="tab-list"]{gap:6px;padding:6px;border-radius:14px;
+.stTabs [role="tablist"], .stTabs [data-baseweb="tab-list"]{gap:6px;padding:6px;border-radius:14px;margin:0 auto;
   background:rgba(18,35,62,.75);border:1px solid var(--line);backdrop-filter:blur(8px);
   width:fit-content;max-width:100%;overflow-x:auto;}
 .stTabs [role="tab"], .stTabs [data-baseweb="tab"]{height:auto !important;padding:10px 18px !important;
@@ -394,6 +394,12 @@ div[data-baseweb="select"]>div:hover, div[data-baseweb="input"]:hover{border-col
 [data-testid="stVegaLiteChart"], [data-testid="stArrowVegaLiteChart"]{background:var(--surface);
   border:1px solid var(--line);border-radius:var(--radius);padding:14px 0 4px;overflow:hidden;box-shadow:var(--shadow);}
 [data-testid="stCaptionContainer"]{color:var(--faint) !important;}
+[data-testid="stExpander"] details{background:var(--surface);border:1px solid rgba(226,75,74,.35) !important;
+  border-radius:var(--radius) !important;margin-top:14px;}
+[data-testid="stExpander"] summary p{font-size:15px !important;font-weight:600;color:#F3A3A2 !important;}
+[data-testid="stExpander"] .stButton>button{background:rgba(226,75,74,.14);border:1px solid rgba(226,75,74,.55);
+  color:#FFD4D3;}
+[data-testid="stExpander"] .stButton>button:hover{background:#E24B4A;border-color:#E24B4A;color:#fff;}
 
 /* ---------- result (classify tab) ---------- */
 .result-badge{position:relative;overflow:hidden;border-radius:20px;padding:30px 32px;color:#fff;text-align:center;
@@ -452,13 +458,6 @@ div[data-baseweb="select"]>div:hover, div[data-baseweb="input"]:hover{border-col
 .stat-card .s-num{font-family:var(--display);font-size:40px;font-weight:600;color:#fff;line-height:1;
   font-variant-numeric:tabular-nums;}
 .stat-card .s-lab{font-size:13px;color:var(--muted);font-weight:500;margin-top:8px;}
-.lock-card{max-width:520px;margin:18px auto 14px;text-align:center;padding:34px 30px;border-radius:20px;
-  background:radial-gradient(300px 160px at 50% 0%, rgba(242,165,22,.14), transparent 70%), var(--surface);
-  border:1px solid rgba(242,165,22,.28);box-shadow:0 24px 48px -24px rgba(0,0,0,.8);}
-.lock-card .lk-icon{width:68px;height:68px;margin:0 auto;border-radius:18px;display:flex;align-items:center;
-  justify-content:center;font-size:32px;background:rgba(242,165,22,.12);border:1px solid rgba(242,165,22,.3);}
-.lock-card .lk-title{font-family:var(--display);font-size:24px;font-weight:600;color:var(--text);margin:16px 0 6px;}
-.lock-card .lk-sub{font-size:14.5px;color:var(--muted);line-height:1.6;}
 
 /* ---------- footer ---------- */
 .app-foot{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;
@@ -503,7 +502,6 @@ else:
 hero = (
     '<div class="hero">' + emblem +
     '<div class="hero-body">'
-    '<p class="kicker">UNIVERSITI TEKNOLOGI PETRONAS</p>'
     '<h1>Academic Document <em>Classifier</em></h1>'
     '<p class="sub">Automatically sorts academic documents into CS, IT or IS by their content.</p>'
     '<div class="hero-chips">'
@@ -532,7 +530,7 @@ def bar_block(title, data_dict, color_map):
         )
     return html + '</div>'
 
-tab1, tab2, tab3 = st.tabs(["\U0001F50E  Classify", "\U0001F5C2\uFE0F  Archive", "\U0001F4CA  Admin Dashboard"])
+tab1, tab2, tab3 = st.tabs(["\U0001F50E  Classify", "\U0001F5C2\uFE0F  Archive", "\U0001F4CA  Insights"])
 
 with tab1:
     st.write("Upload an academic document to automatically identify its programme and document type. "
@@ -689,89 +687,78 @@ with tab2:
     if rows:
         st.dataframe(pd.DataFrame(rows, columns=["File", "Course(s)", "Type", "Date"]),
                      use_container_width=True, hide_index=True)
-        if st.button("Clear archive"):
-            clear_docs(); st.rerun()
+        with st.expander("\U0001F512  Clear archive (administrator only)"):
+            st.caption("This permanently deletes every saved document. "
+                       "Enter the administrator password to confirm.")
+            pw = st.text_input("Administrator password", type="password", key="clearpw")
+            if st.button("Delete all documents"):
+                if ADMIN_PASSWORD and pw != ADMIN_PASSWORD:
+                    st.error("Incorrect password. The archive was not cleared.")
+                else:
+                    clear_docs(); st.rerun()
     else:
         st.info("No documents match this filter yet. Classify a document, then click 'Save to archive'.")
 
 with tab3:
-    if ADMIN_PASSWORD and not st.session_state.get("admin_ok"):
-        st.markdown(
-            '<div class="lock-card"><div class="lk-icon">\U0001F512</div>'
-            '<div class="lk-title">Administrator access</div>'
-            '<div class="lk-sub">This dashboard is for administrators. Enter the password to continue.</div></div>',
-            unsafe_allow_html=True)
-        pw = st.text_input("Administrator password", type="password", key="adminpw")
-        if st.button("Enter dashboard"):
-            if pw == ADMIN_PASSWORD:
-                st.session_state["admin_ok"] = True
-                st.rerun()
-            else:
-                st.error("Incorrect password.")
+    st.markdown(
+        '<div class="dash-head"><h2>\U0001F4CA Archive Insights</h2>'
+        '<p>An overview of every document in the archive</p></div>',
+        unsafe_allow_html=True)
+
+    created = all_created()
+    if not created:
+        st.info("The archive is empty. Classify and save some documents first, then come back here.")
     else:
-        st.markdown(
-            '<div class="dash-head"><h2>\U0001F4CA Administrator Dashboard</h2>'
-            '<p>Archive management overview \u00b7 Universiti Teknologi PETRONAS</p></div>',
-            unsafe_allow_html=True)
+        now = datetime.now()
+        total = len(created)
+        this_year = sum(1 for cr in created if cr and cr[:4] == f"{now.year:04d}")
+        this_month = sum(1 for cr in created if cr and cr[:7] == f"{now.year:04d}-{now.month:02d}")
+        tc = type_counts()
+        n_types = len([k for k in tc if k and k != "-"])
 
-        created = all_created()
-        if not created:
-            st.info("The archive is empty. Classify and save some documents first, then come back here.")
-        else:
-            now = datetime.now()
-            total = len(created)
-            this_year = sum(1 for cr in created if cr and cr[:4] == f"{now.year:04d}")
-            this_month = sum(1 for cr in created if cr and cr[:7] == f"{now.year:04d}-{now.month:02d}")
-            tc = type_counts()
-            n_types = len([k for k in tc if k and k != "-"])
+        s1, s2, s3, s4 = st.columns(4)
+        for col, num, lab in [(s1, total, "Total documents"), (s2, this_year, f"This year ({now.year})"),
+                              (s3, this_month, "This month"), (s4, n_types, "Document types")]:
+            col.markdown(f'<div class="stat-card"><div class="s-num">{num}</div>'
+                         f'<div class="s-lab">{lab}</div></div>', unsafe_allow_html=True)
+        st.write("")
 
-            s1, s2, s3, s4 = st.columns(4)
-            for col, num, lab in [(s1, total, "Total documents"), (s2, this_year, f"This year ({now.year})"),
-                                  (s3, this_month, "This month"), (s4, n_types, "Document types")]:
-                col.markdown(f'<div class="stat-card"><div class="s-num">{num}</div>'
-                             f'<div class="s-lab">{lab}</div></div>', unsafe_allow_html=True)
-            st.write("")
+        b1, b2 = st.columns(2)
+        with b1:
+            st.markdown(bar_block("Documents by programme", counts(), COLORS), unsafe_allow_html=True)
+        with b2:
+            st.markdown(bar_block("Documents by type", tc, TYPE_COLORS), unsafe_allow_html=True)
 
-            b1, b2 = st.columns(2)
-            with b1:
-                st.markdown(bar_block("Documents by programme", counts(), COLORS), unsafe_allow_html=True)
-            with b2:
-                st.markdown(bar_block("Documents by type", tc, TYPE_COLORS), unsafe_allow_html=True)
-
-            by_month = {}
-            for cr in created:
-                if cr and len(cr) >= 7:
-                    by_month[cr[:7]] = by_month.get(cr[:7], 0) + 1
-            if by_month:
-                st.markdown('<div class="conf-title" style="margin-top:14px">Documents by month and year</div>',
-                            unsafe_allow_html=True)
-                # every month between the first and last upload, so empty months show as 0
-                span = pd.period_range(min(by_month), max(by_month), freq="M").strftime("%Y-%m")
-                mdf = pd.DataFrame({"Month": span, "Documents": [by_month.get(m, 0) for m in span]})
-                line = alt.Chart(mdf).encode(
-                    x=alt.X("Month:N", sort=None, title=None, axis=alt.Axis(labelAngle=-45)),
-                    y=alt.Y("Documents:Q", title="Documents", axis=alt.Axis(tickMinStep=1)),
-                    tooltip=["Month", "Documents"])
-                chart = (line.mark_area(color="#10B4AC", opacity=0.15, interpolate="monotone")
-                         + line.mark_line(color="#10B4AC", strokeWidth=3, interpolate="monotone")
-                         + line.mark_point(color="#10B4AC", filled=True, size=70))
-                st.altair_chart(chart.properties(height=320, background="transparent")
-                                .configure_view(strokeWidth=0), use_container_width=True)
-            undated = sum(1 for cr in created if not (cr and len(cr) >= 4 and cr[:4].isdigit()))
-            if undated:
-                st.caption(f"ℹ️ {undated} document(s) have an unknown date and are not shown on the timeline.")
-
-            st.markdown('<div class="conf-title" style="margin-top:6px">Recent uploads</div>',
+        by_month = {}
+        for cr in created:
+            if cr and len(cr) >= 7:
+                by_month[cr[:7]] = by_month.get(cr[:7], 0) + 1
+        if by_month:
+            st.markdown('<div class="conf-title" style="margin-top:14px">Documents by month and year</div>',
                         unsafe_allow_html=True)
-            recent = get_docs()[:8]
-            st.dataframe(pd.DataFrame(recent, columns=["File", "Course(s)", "Type", "Date"]),
-                         use_container_width=True, hide_index=True)
+            # every month between the first and last upload, so empty months show as 0
+            span = pd.period_range(min(by_month), max(by_month), freq="M").strftime("%Y-%m")
+            mdf = pd.DataFrame({"Month": span, "Documents": [by_month.get(m, 0) for m in span]})
+            line = alt.Chart(mdf).encode(
+                x=alt.X("Month:N", sort=None, title=None, axis=alt.Axis(labelAngle=-45)),
+                y=alt.Y("Documents:Q", title="Documents", axis=alt.Axis(tickMinStep=1)),
+                tooltip=["Month", "Documents"])
+            chart = (line.mark_area(color="#10B4AC", opacity=0.15, interpolate="monotone")
+                     + line.mark_line(color="#10B4AC", strokeWidth=3, interpolate="monotone")
+                     + line.mark_point(color="#10B4AC", filled=True, size=70))
+            st.altair_chart(chart.properties(height=320, background="transparent")
+                            .configure_view(strokeWidth=0), use_container_width=True)
+        undated = sum(1 for cr in created if not (cr and len(cr) >= 4 and cr[:4].isdigit()))
+        if undated:
+            st.caption(f"ℹ️ {undated} document(s) have an unknown date and are not shown on the timeline.")
 
-            if st.button("Log out of dashboard"):
-                st.session_state.pop("admin_ok", None)
-                st.rerun()
+        st.markdown('<div class="conf-title" style="margin-top:6px">Recent uploads</div>',
+                    unsafe_allow_html=True)
+        recent = get_docs()[:8]
+        st.dataframe(pd.DataFrame(recent, columns=["File", "Course(s)", "Type", "Date"]),
+                     use_container_width=True, hide_index=True)
 
 st.markdown(
     '<div class="app-foot"><span><b>Academic Document Classifier</b> · Intelligent Document Classification '
-    'for Academic Archive Management</span><span>Universiti Teknologi PETRONAS · Final Year Project</span></div>',
+    'for Academic Archive Management</span><span>Final Year Project</span></div>',
     unsafe_allow_html=True)
