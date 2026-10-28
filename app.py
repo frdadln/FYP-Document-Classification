@@ -298,7 +298,10 @@ html, body, .stApp, .stApp p, .stApp label, .stApp li, .stApp input, .stApp text
 #MainMenu, footer, [data-testid="stAppDeployButton"]{visibility:hidden;}
 header[data-testid="stHeader"]{background:transparent !important;}
 .block-container, [data-testid="stMainBlockContainer"]{max-width:1040px !important;
-  padding-top:5vh !important;padding-bottom:3rem !important;position:relative;z-index:1;}
+  padding-top:4rem !important;padding-bottom:5rem !important;position:relative;z-index:1;
+  /* centre the page vertically so the space above and below is equal */
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;}
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"]{flex:0 0 auto !important;height:auto !important;}
 .stMarkdown p{font-size:16px !important;line-height:1.65;color:var(--text);}
 .stFileUploader label p, .stSelectbox label p, .stTextInput label p, [data-testid="stWidgetLabel"] p{
   font-size:13px !important;font-weight:600 !important;letter-spacing:.06em;text-transform:uppercase;
@@ -460,7 +463,7 @@ div[data-baseweb="select"]>div:hover, div[data-baseweb="input"]:hover{border-col
 .stat-card .s-lab{font-size:13px;color:var(--muted);font-weight:500;margin-top:8px;}
 
 /* ---------- footer ---------- */
-.app-foot{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;
+.app-foot{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;
   justify-content:space-between;gap:8px;font-size:12.5px;color:var(--faint);}
 .app-foot b{color:var(--muted);font-weight:600;}
 
@@ -470,7 +473,7 @@ div[data-baseweb="select"]>div:hover, div[data-baseweb="input"]:hover{border-col
 
 /* ---------- small screens ---------- */
 @media (max-width: 640px){
-  .block-container, [data-testid="stMainBlockContainer"]{padding-left:16px !important;padding-right:16px !important;padding-top:3.5rem !important;}
+  .block-container, [data-testid="stMainBlockContainer"]{padding-left:16px !important;padding-right:16px !important;padding-top:3.5rem !important;padding-bottom:2.5rem !important;}
   .hero{flex-direction:column;align-items:flex-start;gap:18px;padding:26px 22px;border-radius:20px;}
   .hero::after{left:22px;right:22px;}
   .hero-emblem, .hero-emblem img{width:64px;height:64px;font-size:32px;border-radius:16px;}
