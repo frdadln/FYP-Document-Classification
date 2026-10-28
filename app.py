@@ -35,8 +35,6 @@ DB_PATH = os.path.join(HERE, "archive.db")
 
 OTHER_THRESHOLD = 0.40
 MULTI_THRESHOLD = 0.30
-# Administrator password needed to clear the archive. Set to "" to remove the check.
-ADMIN_PASSWORD = "admin"
 
 FULL = {"CS": "Computer Science", "IT": "Information Technology",
         "IS": "Information Systems", "Other": "Other / Not CS, IT or IS"}
@@ -300,8 +298,10 @@ header[data-testid="stHeader"]{background:transparent !important;}
 .block-container, [data-testid="stMainBlockContainer"]{max-width:1040px !important;
   padding-top:4rem !important;padding-bottom:5rem !important;position:relative;z-index:1;
   /* centre the page vertically so the space above and below is equal */
-  min-height:100vh;display:flex;flex-direction:column;justify-content:center;}
-[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"]{flex:0 0 auto !important;height:auto !important;}
+  min-height:100vh;height:auto !important;flex-shrink:0 !important;display:flex;flex-direction:column;}
+/* auto margins centre short pages but drop to 0 on long ones, so the top is never cut off */
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"]{flex:0 0 auto !important;height:auto !important;
+  margin-top:auto !important;margin-bottom:auto !important;}
 .stMarkdown p{font-size:16px !important;line-height:1.65;color:var(--text);}
 .stFileUploader label p, .stSelectbox label p, .stTextInput label p, [data-testid="stWidgetLabel"] p{
   font-size:13px !important;font-weight:600 !important;letter-spacing:.06em;text-transform:uppercase;
@@ -387,7 +387,8 @@ div[data-testid="stFileUploaderDropzone"]:hover{border-color:var(--gold);
 div[data-baseweb="select"]>div, div[data-baseweb="input"], [data-testid="stTextInputRootElement"]{
   border-radius:var(--radius-sm) !important;background:var(--surface) !important;border-color:var(--line-strong) !important;}
 div[data-baseweb="select"]>div:hover, div[data-baseweb="input"]:hover{border-color:rgba(242,165,22,.55) !important;}
-[data-testid="stCheckbox"] label p{font-size:15px !important;}
+[data-testid="stCheckbox"] label p, [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] p{font-size:15px !important;
+  font-weight:500 !important;text-transform:none !important;letter-spacing:normal !important;color:var(--text) !important;}
 
 /* ---------- alerts, tables, charts ---------- */
 [data-testid="stAlert"]>div, div[role="alert"]{border-radius:var(--radius-sm) !important;}
@@ -690,15 +691,10 @@ with tab2:
     if rows:
         st.dataframe(pd.DataFrame(rows, columns=["File", "Course(s)", "Type", "Date"]),
                      use_container_width=True, hide_index=True)
-        with st.expander("\U0001F512  Clear archive (administrator only)"):
-            st.caption("This permanently deletes every saved document. "
-                       "Enter the administrator password to confirm.")
-            pw = st.text_input("Administrator password", type="password", key="clearpw")
+        with st.expander("\U0001F5D1\uFE0F  Clear archive"):
+            st.caption("This permanently deletes every saved document and cannot be undone.")
             if st.button("Delete all documents"):
-                if ADMIN_PASSWORD and pw != ADMIN_PASSWORD:
-                    st.error("Incorrect password. The archive was not cleared.")
-                else:
-                    clear_docs(); st.rerun()
+                clear_docs(); st.rerun()
     else:
         st.info("No documents match this filter yet. Classify a document, then click 'Save to archive'.")
 
