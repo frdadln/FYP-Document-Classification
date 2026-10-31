@@ -41,10 +41,10 @@ FULL = {"CS": "Computer Science", "IT": "Information Technology",
 COLORS = {"CS": "#3B82F6", "IT": "#10B4AC", "IS": "#F2A516", "Other": "#6B7280"}
 EMOJI = {"CS": "\U0001F4BB", "IT": "\U0001F310", "IS": "\U0001F4CA", "Other": "\U0001F4C4"}
 
-DOC_TYPES = ["Final Exam", "Test / Quiz", "Assignment", "Lecture Notes", "Report", "Other"]
-TYPE_EMOJI = {"Final Exam": "\U0001F4DD", "Test / Quiz": "\u270F\uFE0F", "Assignment": "\U0001F4C4",
+DOC_TYPES = ["Final Exam", "Quiz", "Test", "Assignment", "Lecture Notes", "Report", "Other"]
+TYPE_EMOJI = {"Final Exam": "\U0001F4DD", "Quiz": "\u270F\uFE0F", "Test": "\U0001F4CB", "Assignment": "\U0001F4C4",
               "Lecture Notes": "\U0001F4DA", "Report": "\U0001F4D1", "Other": "\U0001F5C2\uFE0F"}
-TYPE_COLORS = {"Final Exam": "#E24B4A", "Test / Quiz": "#F2A516", "Assignment": "#3B82F6",
+TYPE_COLORS = {"Final Exam": "#E24B4A", "Quiz": "#F2A516", "Test": "#EC4899", "Assignment": "#3B82F6",
                "Lecture Notes": "#10B4AC", "Report": "#7F77DD", "Other": "#6B7280", "-": "#6B7280"}
 
 @st.cache_resource
@@ -69,9 +69,9 @@ def detect_doc_type(text):
            "instructions to candidates", "answer all questions", "question booklet", "answer booklet"):
         return "Final Exam"
     if has("quiz"):
-        return "Test / Quiz"
+        return "Quiz"
     if has(" test ", "class test", "mid-term", "midterm", "mid term"):
-        return "Test / Quiz"
+        return "Test"
     if has("assignment", "coursework", "mini project", "mini-project", "group project"):
         return "Assignment"
     if has("lecture", "chapter", "slide", "learning outcome", "objectives", "syllabus"):
