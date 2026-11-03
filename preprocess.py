@@ -31,4 +31,4 @@ print("\nSTEP 3 — Converted text to TF-IDF numbers")
 print(f"  Matrix shape: {X.shape}  (rows = documents, columns = unique words)")
 print(f"  Vocabulary size: {len(vocab)} unique words")
 
-print("\nDone. Preprocessing works — ready for Step 3.")
+print("\nDone. Preprocessing complete.")
