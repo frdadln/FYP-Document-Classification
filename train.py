@@ -50,4 +50,4 @@ print("Predictions on new sentences (using SVM):")
 for text, pred in zip(examples, svm.predict(ex_X)):
     print(f"  [{pred}]  {text}")
 
-print("\nDone. Both models trained and making predictions — ready for Step 4.")
+print("\nDone. Both models trained and tested.")
