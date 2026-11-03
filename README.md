@@ -11,10 +11,10 @@ A content-based classifier that reads an academic document and sorts it into one
 - Programme prediction (CS / IT / IS) with a confidence score per programme
 - "Other" category for out-of-scope documents (top confidence below 40%)
 - Multi-course prediction (every programme at 30% or above is listed)
-- Rule-based document-type detection (Final Exam, Test / Quiz, Assignment, Lecture Notes, Report)
+- Rule-based document-type detection (Final Exam, Quiz, Test, Assignment, Lecture Notes, Report)
 - Duplicate detection using a SHA-256 fingerprint of the document's cleaned text
 - SQLite archive, filterable by programme, document type, year and month
-- Password-protected administrator dashboard with archive statistics
+- Insights dashboard with archive statistics, breakdowns by programme and type, and a monthly upload trend chart
 
 ## Project files
 
@@ -26,7 +26,7 @@ A content-based classifier that reads an academic document and sorts it into one
 | `compare_models.py` | 5-fold cross-validation of Naive Bayes, SVM, Logistic Regression and Random Forest | Table 4.2 |
 | `evaluate.py` | Per-class precision, recall and F1, and confusion matrices, on the 75/25 test split | Table 4.3, Figure 4.1 |
 | `save_model.py` | Retrains the final SVM on all data and saves `model.joblib` and `vectorizer.joblib` | Section 3.8 |
-| `app.py` | Streamlit prototype: Classify, Archive and Admin Dashboard tabs | Section 3.9–3.10 |
+| `app.py` | Streamlit prototype: Classify, Archive and Insights tabs | Section 3.9–3.10 |
 | `run.bat` | Windows one-click launcher: installs requirements and starts the app | |
 
 ## How to run
@@ -70,5 +70,3 @@ On the held-out 75/25 test split, the SVM classified 28 of 30 items correctly (9
 ## Limitations
 
 The dataset is small and partly synthetic: each item is a short exam-question or report-style text built around topics from each programme. The reported accuracy is therefore an optimistic estimate of performance on real, full-length documents. Retraining on a larger set of real UTP documents is the main item of future work.
-
-The administrator password is set in `app.py` (`ADMIN_PASSWORD`) and is intended for the prototype only.
