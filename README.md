@@ -69,4 +69,4 @@ On the held-out 75/25 test split, the SVM classified 28 of 30 items correctly (9
 
 ## Limitations
 
-The dataset is small and partly synthetic: each item is a short exam-question or report-style text built around topics from each programme. The reported accuracy is therefore an optimistic estimate of performance on real, full-length documents. Retraining on a larger set of real UTP documents is the main item of future work.
+The dataset is small and fully synthetic: no real documents were used. Each item is a short exam-question or report-style text generated around the topics of each programme. The reported accuracy is therefore an optimistic estimate of performance on real, full-length documents. Retraining on a larger set of real UTP documents is the main item of future work.
